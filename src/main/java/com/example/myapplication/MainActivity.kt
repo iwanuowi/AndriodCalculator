@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
 
                     when (text) {
 
-                        "C" -> {
+                        "C", "AC" -> {
                             firstNumber = ""
                             secondNumber = ""
                             operator = ""
@@ -43,9 +43,29 @@ class MainActivity : AppCompatActivity() {
                             display.text = "0"
                         }
 
-                        "+", "-", "*", "/" -> {
-                            operator = text
+                        "+", "-", "*", "/", "÷" -> {
+                            operator = if (text == "÷") "/" else text
                             isSecondNumber = true
+                        }
+
+                        "%" -> {
+                            if (!isSecondNumber && firstNumber.isNotEmpty()) {
+                                firstNumber = (firstNumber.toDouble() / 100).toString()
+                                display.text = firstNumber
+                            } else if (secondNumber.isNotEmpty()) {
+                                secondNumber = (secondNumber.toDouble() / 100).toString()
+                                display.text = secondNumber
+                            }
+                        }
+
+                        "+/-" -> {
+                            if (!isSecondNumber && firstNumber.isNotEmpty()) {
+                                firstNumber = (-firstNumber.toDouble()).toString()
+                                display.text = firstNumber
+                            } else if (secondNumber.isNotEmpty()) {
+                                secondNumber = (-secondNumber.toDouble()).toString()
+                                display.text = secondNumber
+                            }
                         }
 
                         "=" -> {
@@ -53,10 +73,23 @@ class MainActivity : AppCompatActivity() {
                                 val result = calculate(firstNumber, secondNumber, operator)
                                 display.text = result
 
-                                // allow chaining
                                 firstNumber = result
                                 secondNumber = ""
                                 isSecondNumber = false
+                            }
+                        }
+
+                        "." -> {
+                            if (!isSecondNumber) {
+                                if (!firstNumber.contains(".")) {
+                                    firstNumber += if (firstNumber.isEmpty()) "0." else "."
+                                    display.text = firstNumber
+                                }
+                            } else {
+                                if (!secondNumber.contains(".")) {
+                                    secondNumber += if (secondNumber.isEmpty()) "0." else "."
+                                    display.text = secondNumber
+                                }
                             }
                         }
 
@@ -74,11 +107,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+//            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+//            insets
+//        }
     }
 
     // ✅ Calculator logic
